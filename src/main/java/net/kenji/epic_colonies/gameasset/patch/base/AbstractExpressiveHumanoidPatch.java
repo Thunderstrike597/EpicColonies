@@ -490,6 +490,7 @@ public abstract class AbstractExpressiveHumanoidPatch<T extends PathfinderMob> e
             bowUseCounter = 0;
         }
     }
+
     /**
      * When true, Epic Fight's attack/chase goals stand down so the owning mod's own AI can move the entity
      * (e.g. MineColonies guards retreating on low health). Default: never.
@@ -497,7 +498,21 @@ public abstract class AbstractExpressiveHumanoidPatch<T extends PathfinderMob> e
     public boolean shouldSuppressCombatGoals() {
         return false;
     }
+    /**
+     * Whether this mob is allowed to guard with the given type at all (on top of holding the right item).
+     * Default: always. Citizens override this to gate guarding behind MineColonies research.
+     */
+    public boolean canUseGuardType(CitizenGuardHandler.GuardType type) {
+        return true;
+    }
 
+    /**
+     * Live weight of the guard behaviour series, re-read every time Epic Fight picks a new behaviour.
+     * Default: the configured weight. Return 0 or less to make guarding unselectable.
+     */
+    public float getGuardWeight(float baseWeight) {
+        return baseWeight;
+    }
     // Same goals as HumanoidMobPatch#setAIAsInfantry, but gated by shouldSuppressCombatGoals().
     @Override
     public void setAIAsInfantry(boolean holdingRangedWeapon) {

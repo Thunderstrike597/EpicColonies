@@ -2,13 +2,15 @@ package net.kenji.epic_colonies.gameasset.behaviours;
 
 import net.kenji.epic_colonies.gameasset.EpicColoniesStyles;
 import net.kenji.epic_colonies.gameasset.EpicColoniesWeaponCategory;
-import org.jline.utils.Log;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.world.capabilities.entitypatch.HumanoidMobPatch;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.entity.ai.goal.CombatBehaviors;
 
 public class CompatMobCombatBehaviours extends CombatBehaviourBase{
+
+
+
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> swordOneHandBehaviour;
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> swordDualBehaviour;
 
@@ -17,6 +19,7 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> daggerBehaviourRanged;
 
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> axeBehaviour;
+
 
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> tachiBehaviour;
     public static CombatBehaviors.Builder<HumanoidMobPatch<?>> longswordOneHandBehaviour;
@@ -36,6 +39,7 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
 
     public static WeaponMotionDetails HUMANOID_DAGGER;
     public static WeaponMotionDetails HUMANOID_DAGGER_DUAL;
+    public static WeaponMotionDetails HUMANOID_DAGGER_RANGED;
 
     public static WeaponMotionDetails HUMANOID_LONGSWORD;
     public static WeaponMotionDetails HUMANOID_GREATSWORD;
@@ -63,8 +67,19 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
     /// ===EFN-COMPAT-MOTIONS=== ///
     public static WeaponMotionDetails HUMANOID_YAMATO;
     public static WeaponMotionDetails HUMANOID_HF_MURASAMA;
-
-
+    public static WeaponMotionDetails HUMANOID_CRESCENTMOON;
+    public static WeaponMotionDetails HUMANOID_BEASTCLAWS;
+    public static WeaponMotionDetails HUMANOID_SCYTH;
+    public static WeaponMotionDetails HUMANOID_BLOODLUST;
+    public static WeaponMotionDetails HUMANOID_KUSABIMARU;
+    public static WeaponMotionDetails HUMANOID_BROADBLADE;
+    public static WeaponMotionDetails HUMANOID_SHORTSWORD;
+    public static WeaponMotionDetails HUMANOID_RUINSGREATSWORD;
+    public static WeaponMotionDetails HUMANOID_THORNWHEEL;
+    public static WeaponMotionDetails HUMANOID_MEENLANCE;
+    public static WeaponMotionDetails HUMANOID_AETHERIAL_DUSK;
+    public static WeaponMotionDetails HUMANOID_EXSILIUMGLADIUS;
+    public static WeaponMotionDetails HUMANOID_PIONEER;
 
     public static void initEpicFightWeaponMotions() {
         buildMotions();
@@ -74,23 +89,15 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
                 motion(CapabilityItem.Styles.ONE_HAND, swordOneHandBehaviour, Animations.BIPED_HOLD_LONGSWORD, Animations.BIPED_WALK, Animations.BIPED_RUN),
                 motion(CapabilityItem.Styles.TWO_HAND, swordDualBehaviour, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_RUN_DUAL)
         );
-        HUMANOID_SWORD_DUAL = register(
-                EpicColoniesWeaponCategory.DUAL_SWORDS,
-                motion(CapabilityItem.Styles.TWO_HAND, swordDualBehaviour, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_RUN_DUAL)
-        );
-        HUMANOID_AXE = register(
-                CapabilityItem.WeaponCategories.AXE,
-                motion(CapabilityItem.Styles.ONE_HAND, axeBehaviour, Animations.BIPED_IDLE, Animations.BIPED_WALK, Animations.BIPED_RUN)
-        );
         HUMANOID_DAGGER = register(
                 CapabilityItem.WeaponCategories.DAGGER,
                 motion(CapabilityItem.Styles.ONE_HAND, daggerBehaviour, Animations.BIPED_IDLE, Animations.BIPED_WALK, Animations.BIPED_HOLD_SPEAR, Animations.BIPED_RUN),
                 motion(CapabilityItem.Styles.TWO_HAND, daggerDualBehaviour, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_RUN_DUAL),
                 motion(EpicColoniesStyles.ONE_HAND_CLOSE_RANGE, daggerBehaviourRanged, Animations.BIPED_IDLE, Animations.BIPED_WALK, Animations.BIPED_HOLD_SPEAR, Animations.BIPED_RUN)
         );
-        HUMANOID_DAGGER_DUAL = register(
-                EpicColoniesWeaponCategory.DUAL_DAGGER,
-                motion(CapabilityItem.Styles.TWO_HAND, daggerDualBehaviour, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_HOLD_DUAL_WEAPON, Animations.BIPED_RUN_DUAL)
+        HUMANOID_AXE = register(
+                CapabilityItem.WeaponCategories.AXE,
+                motion(CapabilityItem.Styles.ONE_HAND, axeBehaviour, Animations.BIPED_IDLE, Animations.BIPED_WALK, Animations.BIPED_RUN)
         );
         HUMANOID_LONGSWORD = register(
                 CapabilityItem.WeaponCategories.LONGSWORD,

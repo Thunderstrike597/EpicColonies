@@ -30,9 +30,10 @@ public class EpicColoniesConfigCommon {
     public static ModConfigSpec.ConfigValue<Integer> GUARD_WEIGHT;
     public static ModConfigSpec.ConfigValue<Integer> MIN_GUARD_TICKS;
     public static ModConfigSpec.ConfigValue<Integer> MAX_GUARD_TICKS;
+    public static ModConfigSpec.BooleanValue WEAPON_GUARD_NEEDS_SQUIRE_TRAINING;
+    public static ModConfigSpec.DoubleValue GUARD_WEIGHT_RESEARCH_SCALE;
     public static ModConfigSpec.ConfigValue<Double> MIN_ATTACK_DISTANCE;
     public static ModConfigSpec.ConfigValue<Double> MAX_ATTACK_DISTANCE;
-
 
 
     static {
@@ -122,6 +123,16 @@ public class EpicColoniesConfigCommon {
         MAX_GUARD_TICKS = BUILDER
                 .comment("(NEEDS RESTART TO TAKE EFFECT) Maximum Number Of Ticks Citizens Can Guard For (Eg. 20 Ticks = 1 Second)")
                 .define("Max Guard Ticks", 50);
+        WEAPON_GUARD_NEEDS_SQUIRE_TRAINING = BUILDER
+                .comment("Citizens can only guard with a shield once the 'Avoidance' combat research is done.",
+                        "true: guarding with a weapon (no shield) needs 'Squire Training' (the block-attacks research line).",
+                        "false: weapon guarding is unlocked by 'Avoidance' too.")
+                .define("Weapon Guard Needs Squire Training", true);
+        GUARD_WEIGHT_RESEARCH_SCALE = BUILDER
+                .comment("How much the block-attacks research line (Squire Training -> Captain of the Guard) raises the guard weight, live.",
+                        "Guard weight = Guard Weight * (1 + research strength * this). Strength is 0.05 / 0.1 / 0.25 / 0.5 per tier,",
+                        "so the default 4.0 gives x1.2 / x1.4 / x2 / x3. 0 turns the scaling off.")
+                .defineInRange("Guard Weight Research Scale", 4.0D, 0.0D, 100.0D);
         MIN_ATTACK_DISTANCE = BUILDER
                 .comment("(NEEDS RESTART TO TAKE EFFECT) The Minimum Distance Required For An Attack")
                 .defineInRange("Min Attack Distance", 1F, 0F, 10F);

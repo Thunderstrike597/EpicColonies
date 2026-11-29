@@ -14,9 +14,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.LivingMotion;
@@ -24,7 +22,6 @@ import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.utils.AttackResult;
 import yesman.epicfight.gameasset.Animations;
-
 import yesman.epicfight.particle.HitParticleType;
 import yesman.epicfight.registry.entries.EpicFightParticles;
 import yesman.epicfight.registry.entries.EpicFightSounds;
@@ -102,20 +99,26 @@ public class CitizenGuardHandler {
         };
     }
 
-    /** What the citizen could guard with right now (shield in offhand wins over a guard-capable weapon). */
+    /**
+     * What the citizen could guard with right now (shield in offhand wins over a guard-capable weapon).
+     * Each type also has to be allowed by {@link AbstractExpressiveHumanoidPatch#canUseGuardType} (research for
+     * citizens). A shield that isn't unlocked yet falls through to the weapon guard if that one is.
+     * <p>
+     * Everything that decides whether to guard goes through here (behaviour predicate, reactive guard, the
+     * per-tick "lost weapon" check), so this is the only gate needed.
+     */
     public GuardType getAvailableType() {
         PathfinderMob mob = this.patch.getOriginal();
         ItemStack offhand = mob.getOffhandItem();
         CapabilityItem offhandCap = this.patch.getHoldingItemCapability(InteractionHand.OFF_HAND);
 
-        if (offhand.getItem() instanceof ShieldItem || offhandCap.getWeaponCategory() == WeaponCategories.SHIELD) {
+        if ((offhand.getItem() instanceof ShieldItem || offhandCap.getWeaponCategory() == WeaponCategories.SHIELD)
+                && this.patch.canUseGuardType(GuardType.SHIELD)) {                                   // NEW
             return GuardType.SHIELD;
         }
 
-        // Generic: a weapon whose current style has a BLOCK living motion reports UseAnim.BLOCK.
-        // Covers Epic Fight presets, datapack weapons and modded weapon capabilities alike.
         CapabilityItem mainCap = this.patch.getHoldingItemCapability(InteractionHand.MAIN_HAND);
-        if (mainCap.getUseAnimation(this.patch) == UseAnim.BLOCK) {
+        if (mainCap.getUseAnimation(this.patch) == UseAnim.BLOCK && this.patch.canUseGuardType(GuardType.WEAPON)) { // NEW
             return GuardType.WEAPON;
         }
 
@@ -178,8 +181,6 @@ public class CitizenGuardHandler {
     //  Blocking (server) – call from the patch's tryHurt
     // =========================================================================================================
 
-
-
     /**
      * @return BLOCKED result if the hit was guarded, or null to let normal damage handling continue.
      */
@@ -208,8 +209,9 @@ public class CitizenGuardHandler {
             knockback += Math.min(impact * 0.1F, 1.0F);
         }
 
-        if (offender instanceof LivingEntity livingOffender) {
-            knockback += EnchantmentHelper.modifyKnockback((ServerLevel)livingOffender.level(), livingOffender.getItemInHand(livingOffender.getUsedItemHand()), livingOffender, source, knockback);
+        if (offender instanceof LivingEntity livingOffender && self.level() instanceof ServerLevel serverLevel) {
+            float bonus = EnchantmentHelper.modifyKnockback(serverLevel, livingOffender.getWeaponItem(), self, source, 0.0F);
+            knockback += bonus * 0.1F;
         }
 
         float cost = (BASE_BLOCK_COST + impact) * (shield ? SHIELD_COST_MULTIPLIER : WEAPON_COST_MULTIPLIER);

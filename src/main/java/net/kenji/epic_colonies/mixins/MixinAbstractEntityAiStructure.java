@@ -3,7 +3,7 @@ package net.kenji.epic_colonies.mixins;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.core.entity.ai.workers.AbstractEntityAIStructure;
-import net.kenji.epic_colonies.api.IDoMiningHeartbeat;
+import net.kenji.epic_colonies.api.interfaces.IDoMiningHeartbeat;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

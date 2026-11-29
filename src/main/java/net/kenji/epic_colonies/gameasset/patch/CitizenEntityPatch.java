@@ -1,6 +1,5 @@
 package net.kenji.epic_colonies.gameasset.patch;
 
-import com.example.minecoloniesmages.entity.ai.guard.MageCombatAI;
 import com.ldtteam.structurize.placement.StructurePlacer;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.ICitizenDataView;
@@ -9,13 +8,14 @@ import com.minecolonies.api.colony.jobs.IJob;
 import com.minecolonies.api.entity.ai.statemachine.states.AIWorkerState;
 import com.minecolonies.api.entity.ai.statemachine.states.IState;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
+import com.minecolonies.api.research.util.ResearchConstants;
 import com.minecolonies.api.util.Tuple;
+import com.minecolonies.core.colony.jobs.AbstractJobGuard;
+import com.minecolonies.core.colony.jobs.guard.JobKnight;
 import com.minecolonies.core.colony.jobs.guard.JobRanger;
-import com.minecolonies.core.entity.ai.combat.AttackMoveAI;
 import com.minecolonies.core.entity.ai.minimal.EntityAICitizenAvoidEntity;
 import com.minecolonies.core.entity.ai.minimal.EntityAIEatTask;
 import com.minecolonies.core.entity.ai.workers.AbstractEntityAIStructure;
-import com.minecolonies.core.entity.ai.workers.guard.RangerCombatAI;
 import com.minecolonies.core.entity.ai.workers.util.BuildingProgressStage;
 import com.minecolonies.core.entity.ai.workers.util.BuildingStructureHandler;
 import com.minecolonies.core.entity.citizen.EntityCitizen;
@@ -25,8 +25,10 @@ import net.kenji.epic_colonies.EpicColonies;
 import net.kenji.epic_colonies.EpicColoniesConfigCommon;
 import net.kenji.epic_colonies.api.CitizenArmatureTypes;
 import net.kenji.epic_colonies.api.FacialEmotionExpressions;
-import net.kenji.epic_colonies.api.IDoMiningHeartbeat;
+import net.kenji.epic_colonies.api.helpers.CitizenResearch;
+import net.kenji.epic_colonies.api.interfaces.IDoMiningHeartbeat;
 import net.kenji.epic_colonies.api.data.CitizenMeshCache;
+import net.kenji.epic_colonies.api.handlers.CitizenGuardHandler;
 import net.kenji.epic_colonies.client.meshes.EpicColoniesMesh;
 import net.kenji.epic_colonies.client.meshes.EpicColoniesMeshes;
 import net.kenji.epic_colonies.gameasset.EpicColoniesAnimations;
@@ -39,25 +41,29 @@ import net.kenji.epic_colonies.network.ClientCitizenSyncPacket;
 import net.kenji.epic_colonies.network.EpicColoniesPacketHandler;
 import net.kenji.epic_colonies.network.ServerCitizenArmaturePacket;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import org.jline.utils.Log;
 import yesman.epicfight.api.animation.*;
 import yesman.epicfight.api.animation.types.DynamicAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.client.animation.Layer;
+import yesman.epicfight.api.utils.AttackResult;
 import yesman.epicfight.api.utils.math.OpenMatrix4f;
 import yesman.epicfight.api.utils.math.Vec3f;
 import yesman.epicfight.model.armature.HumanoidArmature;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
+import yesman.epicfight.world.damagesource.EpicFightDamageSource;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -564,6 +570,90 @@ public class CitizenEntityPatch<C extends AbstractEntityCitizen> extends Abstrac
 
         IState workerState = job.getWorkerAI().getState();
         return workerState == AIWorkerState.GUARD_FLEE || workerState == AIWorkerState.GUARD_REGEN;
+    }
+
+    // =========================================================================================================
+    //  MineColonies combat research
+    // =========================================================================================================
+
+    /**
+     * Shield guard  -> "Avoidance" (shieldusageunlock), same research MineColonies uses for knight shields.
+     * Weapon guard  -> "Squire Training" (blockattacksmultiplier), or "Avoidance" if the config says so.
+     */
+    @Override
+    public boolean canUseGuardType(CitizenGuardHandler.GuardType type) {
+        AbstractEntityCitizen citizen = this.getOriginal();
+        return switch (type) {
+            case SHIELD -> CitizenResearch.isUnlocked(citizen, ResearchConstants.SHIELD_USAGE);
+            case WEAPON -> CitizenResearch.isUnlocked(citizen,
+                    EpicColoniesConfigCommon.WEAPON_GUARD_NEEDS_SQUIRE_TRAINING.get() ? ResearchConstants.BLOCK_ATTACKS : ResearchConstants.SHIELD_USAGE);
+            case NONE -> true;
+        };
+    }
+    /** Scales with the block-attacks line: Squire Training 0.05 -> Captain of the Guard 0.5. */
+    @Override
+    public float getGuardWeight(float baseWeight) {
+        double blockStrength = CitizenResearch.getStrength(this.getOriginal(), ResearchConstants.BLOCK_ATTACKS);
+        return (float) (baseWeight * (1.0D + blockStrength * EpicColoniesConfigCommon.GUARD_WEIGHT_RESEARCH_SCALE.get()));
+    }
+
+    /** The entity being hit by the current Epic Fight attack phase, so the crit particles land on the right mob. */
+    @Nullable
+    private Entity currentAttackTarget;
+
+    @Override
+    public AttackResult attack(EpicFightDamageSource damageSource, Entity target, InteractionHand hand) {
+        this.currentAttackTarget = target;
+        try {
+            return super.attack(damageSource, target, hand);
+        } finally {
+            this.currentAttackTarget = null;
+        }
+    }
+
+    /**
+     * Epic Fight calls this from its LivingHurtEvent handler for every hit this citizen causes, before the
+     * animation's damage multipliers are applied. It replaces what KnightCombatAI#getAttackDamage would have added,
+     * which never runs because MixinAttackMoveAi skips doAttack for Epic Fight citizens:
+     * <ul>
+     *   <li>Knights: + meleedamageaddition (Quick Draw +0.5 ... Savage Strike +4)</li>
+     *   <li>Knights and rangers (dagger melee): guardcrit (Accuracy) roll, x1.5 like MineColonies</li>
+     * </ul>
+     * Ranger arrows already get their crit in RangerCombatAI#calculateDamage, so this only touches Epic Fight melee
+     * swings: {@code epicFightDamageSource} is only set while MobPatch#attack is running.
+     */
+    @Override
+    public float getModifiedBaseDamage(float baseDamage) {
+        float damage = super.getModifiedBaseDamage(baseDamage);
+        if (this.isLogicalClient() || this.epicFightDamageSource == null) return damage;
+
+        AbstractEntityCitizen citizen = this.getOriginal();
+        IJob<?> job = CitizenResearch.getJob(citizen);
+        if (!(job instanceof AbstractJobGuard<?>)) return damage;
+
+        if(EpicColonies.isClassPresent("import com.minecolonies.core.colony.jobs.JobKnight")) {
+            if (job instanceof com.minecolonies.core.colony.jobs.JobKnight) {
+                damage += (float) CitizenResearch.getStrength(citizen, ResearchConstants.MELEE_DAMAGE);
+            }
+        }
+        if(EpicColonies.isClassPresent("com.minecolonies.core.colony.jobs.guard.JobKnight")) {
+            if (job instanceof com.minecolonies.core.colony.jobs.guard.JobKnight) {
+                damage += (float) CitizenResearch.getStrength(citizen, ResearchConstants.MELEE_DAMAGE);
+            }
+        }
+
+
+        // Same roll as MineColonies: crit when rand > 1 / (1 + strength), i.e. 0.2 -> ~17%, 0.5 -> ~33%
+        double critStrength = CitizenResearch.getStrength(citizen, ResearchConstants.GUARD_CRIT);
+        if (critStrength > 0.0D && citizen.getRandom().nextDouble() > 1.0D / (1.0D + critStrength)) {
+            damage *= 1.5F;
+            if (this.currentAttackTarget != null && citizen.level() instanceof ServerLevel serverLevel) {
+                serverLevel.getChunkSource().broadcastAndSend(this.currentAttackTarget,
+                        new ClientboundAnimatePacket(this.currentAttackTarget, ClientboundAnimatePacket.CRITICAL_HIT));
+            }
+        }
+
+        return damage;
     }
 
     @Override
