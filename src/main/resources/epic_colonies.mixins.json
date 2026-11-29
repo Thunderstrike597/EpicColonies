@@ -29,7 +29,11 @@
     "EntityCitizenOffhandMixin",
     "MixinAbstractEntityAIGuardFlee",
     "AccessorAISkeleton",
-    "EntityCitizenDeathMixin"
+    "EntityCitizenDeathMixin",
+    "MixinBehaviorSeriesBuilder",
+    "MixinBehaviorSeries",
+    "MixinCombatBehaviors",
+    "MixinEFNWeaponCapabilityPresets"
   ],
   "client": [
     "RenderBipedCitizenMixin",

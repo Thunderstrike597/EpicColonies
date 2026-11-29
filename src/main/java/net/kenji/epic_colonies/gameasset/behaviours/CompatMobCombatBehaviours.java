@@ -67,6 +67,19 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
     /// ===EFN-COMPAT-MOTIONS=== ///
     public static WeaponMotionDetails HUMANOID_YAMATO;
     public static WeaponMotionDetails HUMANOID_HF_MURASAMA;
+    public static WeaponMotionDetails HUMANOID_CRESCENTMOON;
+    public static WeaponMotionDetails HUMANOID_BEASTCLAWS;
+    public static WeaponMotionDetails HUMANOID_SCYTH;
+    public static WeaponMotionDetails HUMANOID_BLOODLUST;
+    public static WeaponMotionDetails HUMANOID_KUSABIMARU;
+    public static WeaponMotionDetails HUMANOID_BROADBLADE;
+    public static WeaponMotionDetails HUMANOID_SHORTSWORD;
+    public static WeaponMotionDetails HUMANOID_RUINSGREATSWORD;
+    public static WeaponMotionDetails HUMANOID_THORNWHEEL;
+    public static WeaponMotionDetails HUMANOID_MEENLANCE;
+    public static WeaponMotionDetails HUMANOID_AETHERIAL_DUSK;
+    public static WeaponMotionDetails HUMANOID_EXSILIUMGLADIUS;
+    public static WeaponMotionDetails HUMANOID_PIONEER;
 
 
 

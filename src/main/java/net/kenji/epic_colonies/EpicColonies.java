@@ -68,7 +68,6 @@ public class EpicColonies {
         return isLoaded("minecoloniesmages");
     }
 
-
     public static @NotNull ResourceLocation identifier(@NotNull String path) {
         return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }

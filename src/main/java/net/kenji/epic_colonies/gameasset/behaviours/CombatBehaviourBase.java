@@ -2,16 +2,19 @@ package net.kenji.epic_colonies.gameasset.behaviours;
 
 import com.mojang.datafixers.util.Pair;
 import net.kenji.epic_colonies.EpicColoniesConfigCommon;
+import net.kenji.epic_colonies.api.interfaces.IDynamicBehaviorWeight;
 import net.kenji.epic_colonies.gameasset.patch.base.AbstractExpressiveHumanoidPatch;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.world.capabilities.entitypatch.HumanoidMobPatch;
+import yesman.epicfight.world.capabilities.entitypatch.MobPatch;
 import yesman.epicfight.world.capabilities.item.Style;
 import yesman.epicfight.world.capabilities.item.WeaponCategory;
 import yesman.epicfight.world.entity.ai.goal.CombatBehaviors;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 public abstract class CombatBehaviourBase {
     public static final List<CompatMobCombatBehaviours.WeaponMotionDetails> behaviourList = new ArrayList<>();
@@ -88,7 +91,21 @@ public abstract class CombatBehaviourBase {
                     if (p instanceof AbstractExpressiveHumanoidPatch<?> e)
                         e.getGuard().startGuard(minTicks + e.getOriginal().getRandom().nextInt(maxTicks - minTicks + 1));
                 });
-        return CombatBehaviors.BehaviorSeries.builder().weight(weight).canBeInterrupted(false).nextBehavior(behaviour);
+        CombatBehaviors.BehaviorSeries.Builder series = CombatBehaviors.BehaviorSeries.builder().weight(weight).canBeInterrupted(false).nextBehavior(behaviour);
+
+        // Live weight: citizens scale it with the block-attacks research, other mobs keep the configured value
+        return withDynamicWeight(series, p -> p instanceof AbstractExpressiveHumanoidPatch<?> e ? e.getGuardWeight(weight) : weight);
+    }
+
+    /**
+     * Gives a behaviour series a weight that is re-evaluated (for the choosing mob) every time Epic Fight picks a new
+     * series, instead of the fixed {@code .weight(...)} value. Return 0 or less to skip the series for that pick.
+     * The fixed weight is still used if the mixins aren't applied, so keep setting it.
+     */
+    @SuppressWarnings("rawtypes")
+    public static CombatBehaviors.BehaviorSeries.Builder withDynamicWeight(CombatBehaviors.BehaviorSeries.Builder series, ToDoubleFunction<MobPatch<?>> weightFunction) {
+        ((IDynamicBehaviorWeight) series).epicColonies$setWeightFunction(weightFunction);
+        return series;
     }
     @SuppressWarnings("unchecked")
     protected static CombatBehaviors.BehaviorSeries.Builder createBehaviourSeries(float weight, DynamicBehaviour... dynamicBehaviours){

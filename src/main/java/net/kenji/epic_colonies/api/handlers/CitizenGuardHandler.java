@@ -99,20 +99,26 @@ public class CitizenGuardHandler {
         };
     }
 
-    /** What the citizen could guard with right now (shield in offhand wins over a guard-capable weapon). */
+    /**
+     * What the citizen could guard with right now (shield in offhand wins over a guard-capable weapon).
+     * Each type also has to be allowed by {@link AbstractExpressiveHumanoidPatch#canUseGuardType} (research for
+     * citizens). A shield that isn't unlocked yet falls through to the weapon guard if that one is.
+     * <p>
+     * Everything that decides whether to guard goes through here (behaviour predicate, reactive guard, the
+     * per-tick "lost weapon" check), so this is the only gate needed.
+     */
     public GuardType getAvailableType() {
         PathfinderMob mob = this.patch.getOriginal();
         ItemStack offhand = mob.getOffhandItem();
         CapabilityItem offhandCap = this.patch.getHoldingItemCapability(InteractionHand.OFF_HAND);
 
-        if (offhand.getItem() instanceof ShieldItem || offhandCap.getWeaponCategory() == WeaponCategories.SHIELD) {
+        if ((offhand.getItem() instanceof ShieldItem || offhandCap.getWeaponCategory() == WeaponCategories.SHIELD)
+                && this.patch.canUseGuardType(GuardType.SHIELD)) {                                   // NEW
             return GuardType.SHIELD;
         }
 
-        // Generic: a weapon whose current style has a BLOCK living motion reports UseAnim.BLOCK.
-        // Covers Epic Fight presets, datapack weapons and modded weapon capabilities alike.
         CapabilityItem mainCap = this.patch.getHoldingItemCapability(InteractionHand.MAIN_HAND);
-        if (mainCap.getUseAnimation(this.patch) == UseAnim.BLOCK) {
+        if (mainCap.getUseAnimation(this.patch) == UseAnim.BLOCK && this.patch.canUseGuardType(GuardType.WEAPON)) { // NEW
             return GuardType.WEAPON;
         }
 
