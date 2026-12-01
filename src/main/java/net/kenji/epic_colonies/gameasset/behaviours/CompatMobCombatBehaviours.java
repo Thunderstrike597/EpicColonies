@@ -35,12 +35,7 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
 
     /// ===MAIN MOTIONS=== ///
     public static WeaponMotionDetails HUMANOID_SWORD;
-    public static WeaponMotionDetails HUMANOID_SWORD_DUAL;
-
     public static WeaponMotionDetails HUMANOID_DAGGER;
-    public static WeaponMotionDetails HUMANOID_DAGGER_DUAL;
-    public static WeaponMotionDetails HUMANOID_DAGGER_RANGED;
-
     public static WeaponMotionDetails HUMANOID_LONGSWORD;
     public static WeaponMotionDetails HUMANOID_GREATSWORD;
     public static WeaponMotionDetails HUMANOID_TACHI;
