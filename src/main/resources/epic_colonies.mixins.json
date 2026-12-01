@@ -35,7 +35,8 @@
   ],
   "client": [
     "RenderBipedCitizenMixin",
-    "WindowCitizenInventoryMixin"
+    "WindowCitizenInventoryMixin",
+    "CitizenDataViewMixin"
   ],
   "injectors": {
     "defaultRequire": 1

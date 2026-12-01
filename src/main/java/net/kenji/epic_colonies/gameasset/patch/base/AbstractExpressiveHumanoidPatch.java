@@ -310,9 +310,22 @@ public abstract class AbstractExpressiveHumanoidPatch<T extends PathfinderMob> e
             var byStyle = this.weaponAttackMotions.get(CapabilityItem.WeaponCategories.DAGGER);
             if (byStyle != null && byStyle.containsKey(EpicColoniesStyles.ONE_HAND_CLOSE_RANGE)) {
                 return byStyle.get(EpicColoniesStyles.ONE_HAND_CLOSE_RANGE);
-
             }
         }
+
+        // Category is registered but not for the weapon's current style: use the first registered style
+        // instead of Epic Fight's generic tool swings, and log it so the registration can be fixed.
+        CapabilityItem cap = this.getHoldingItemCapability(InteractionHand.MAIN_HAND);
+        var byStyle = this.weaponAttackMotions.get(cap.getWeaponCategory());
+        if (byStyle != null && !byStyle.isEmpty()) {
+            Style style = cap.getStyle(this);
+            if (!byStyle.containsKey(style) && !byStyle.containsKey(CapabilityItem.Styles.COMMON)) {
+                EpicColonies.LOGGER.warn("No moveset for category {} with style {}, falling back to {}",
+                        cap.getWeaponCategory(), style, byStyle.keySet().iterator().next());
+                return byStyle.values().iterator().next();
+            }
+        }
+
         return super.getHoldingItemWeaponMotionBuilder();
     }
 

@@ -3,6 +3,7 @@ package net.kenji.epic_colonies;
 import com.mojang.logging.LogUtils;
 
 import net.kenji.epic_colonies.client.events.EpicFightClientEvents;
+import net.kenji.epic_colonies.gameasset.EpicColoniesWeaponCategory;
 import net.kenji.epic_colonies.gameasset.behaviours.CompatMobCombatBehaviours;
 import net.kenji.epic_colonies.gameasset.behaviours.compat.efn.EFNCombatBehaviours;
 import net.kenji.epic_colonies.gameasset.behaviours.compat.efn_x_epicfight_extra.EpicFightXCombatBehaviours;
@@ -27,6 +28,7 @@ import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.api.client.event.EpicFightClientEventHooks;
 import yesman.epicfight.api.event.EpicFightEventHooks;
 import yesman.epicfight.api.event.types.registry.WeaponCapabilityPresetRegistryEvent;
+import yesman.epicfight.world.capabilities.item.WeaponCategory;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(EpicColonies.MODID)
@@ -74,6 +76,8 @@ public class EpicColonies {
 
         // Register ourselves for server and other game events we are interested in
         LivingMotions.ENUM_MANAGER.registerEnumCls(MODID, EpicColoniesLivingMotions.class);
+        WeaponCategory.ENUM_MANAGER.registerEnumCls(MODID, EpicColoniesWeaponCategory.class);
+
         if (FMLEnvironment.dist == Dist.CLIENT) {
             EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY.registerEvent(EpicFightClientEvents::registerPatchedEntityRenderers);
 

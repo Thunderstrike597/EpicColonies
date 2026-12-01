@@ -146,6 +146,15 @@ public class CitizenWearableItemLayer<E extends AbstractEntityCitizen, T extends
                             return;
                         }
                     }
+                    // Corner toggle on the cosmetic slot: render this slot as if nothing is equipped (real or cosmetic).
+                    // Marking it false also makes shouldHidePart() show the skin layer (hat/jacket/pants) underneath.
+                    if (iHolder.ec$isArmorHidden(slot)) {
+                        shouldRenderArmorMap
+                                .computeIfAbsent(entityliving.getUUID(), id -> new EnumMap<>(EquipmentSlot.class))
+                                .put(slot, false);
+                        continue;
+                    }
+
                     if(slot == EquipmentSlot.HEAD) {
                         if (hidePartHelmet(slot) && cosmeticStack.isEmpty()) {
                             shouldRenderArmorMap

@@ -5,11 +5,13 @@ import com.minecolonies.api.inventory.InventoryCitizen;
 import com.minecolonies.api.inventory.container.ContainerCitizenInventory;
 import net.kenji.epic_colonies.cosmetic.CosmeticArmorContainer;
 import net.kenji.epic_colonies.cosmetic.CosmeticArmorSlot;
+import net.kenji.epic_colonies.cosmetic.ICosmeticArmorHolder;
 import net.kenji.epic_colonies.offhand.CitizenOffhandContainer;
 import net.kenji.epic_colonies.offhand.CitizenOffhandSlot;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -89,5 +91,34 @@ public abstract class ContainerCitizenInventoryMixin extends AbstractContainerMe
     @Redirect(method = "quickMoveStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/NonNullList;size()I"))
     private int ec$excludeCosmeticFromShiftClick(NonNullList<?> list) {
         return ec$cosmeticStart >= 0 ? ec$cosmeticStart : list.size();
+    }
+
+    /**
+     * Server side of the "hide armor" corner toggles (WindowCitizenInventoryMixin sends the clicks).
+     *
+     * Uses vanilla's menu-button packet (ServerboundContainerButtonClickPacket), so there's no custom payload:
+     * the server only calls this when the player really has THIS menu open, stillValid() passes (MineColonies'
+     * distance/permission check) and the player isn't a spectator.
+     *
+     * ContainerCitizenInventory doesn't declare clickMenuButton, so this adds an override to it.
+     *
+     * Also called on the client right before the packet is sent, as a prediction so the toggle flips instantly;
+     * the next citizen view sync then writes the server's value over it.
+     */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        EquipmentSlot slot = CosmeticArmorSlot.slotFromHideButtonId(id);
+        if (slot == null) {
+            return super.clickMenuButton(player, id);
+        }
+
+        ICitizen citizen = getCitizenData();
+        if (citizen == null || !(citizen.getInventory() instanceof ICosmeticArmorHolder holder)) {
+            return false;
+        }
+
+        holder.ec$setArmorHidden(slot, !holder.ec$isArmorHidden(slot));
+        citizen.getInventory().markDirty(); // server: save + resync the citizen view to every client
+        return true;
     }
 }
