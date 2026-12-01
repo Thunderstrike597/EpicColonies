@@ -12,11 +12,11 @@ import com.minecolonies.core.colony.buildings.AbstractBuilding;
 import com.minecolonies.core.colony.jobs.AbstractJob;
 import com.minecolonies.core.entity.ai.workers.AbstractEntityAIStructure;
 import net.kenji.epic_colonies.EpicColoniesConfigCommon;
+import net.kenji.epic_colonies.api.interfaces.IDoMiningHeartbeat;
 import net.kenji.epic_colonies.gameasset.EpicColoniesAnimations;
 import net.kenji.epic_colonies.gameasset.patch.CitizenEntityPatch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import org.jline.utils.Log;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -29,19 +29,10 @@ import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import java.util.function.Supplier;
 
 @Mixin(value = AbstractEntityAIStructure.class, remap = false)
-public abstract class AbstractEntityAIStructureMixin<J extends AbstractJob<?, J>, B extends AbstractBuilding> {
-    @Shadow
-    protected BlockPos blockToMine;
-
+public abstract class MixinAbstractEntityAIStructure<J extends AbstractJob<?, J>, B extends AbstractBuilding> implements IDoMiningHeartbeat {
 
     @Shadow
     public abstract AbstractEntityCitizen getWorker();
-
-    @Shadow
-    protected abstract boolean isThereAStructureToBuild();
-
-    @Unique
-    private int epicColonies$stuckMiningTicks = 0;
 
 
 
@@ -72,25 +63,4 @@ public abstract class AbstractEntityAIStructureMixin<J extends AbstractJob<?, J>
         return result; // must return it so the original code keeps working
     }
 
-    @Inject(method = "doMining", at = @At("HEAD"), cancellable = true)
-    private void epicColonies$detectStuckMining(CallbackInfoReturnable<IAIState> cir) {
-
-        if (this.blockToMine == null) {
-            epicColonies$stuckMiningTicks = 0;
-            if(cir.getReturnValue() != null && cir.getReturnValue() == AIWorkerState.MINE_BLOCK){
-
-
-            }
-            return;
-        }
-
-        epicColonies$stuckMiningTicks++;
-
-        if (epicColonies$stuckMiningTicks > EpicColoniesConfigCommon.MINE_COUNTER.get()) {
-            epicColonies$stuckMiningTicks = 0;
-
-            this.blockToMine = null;
-            cir.setReturnValue(AIWorkerState.BUILDING_STEP);
-        }
-    }
 }

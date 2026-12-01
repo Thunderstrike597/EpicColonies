@@ -19,8 +19,7 @@
     "AccessorHumanoidArmorLayer",
     "AccessorLivingEntityRenderer",
     "AccessorWearableItemLayer",
-    "MixinAbstractEntityAiStructure",
-    "AbstractEntityAIStructureMixin",
+    "MixinAbstractEntityAIStructure",
     "ModEquipmentTypesMixin",
     "ContainerCitizenInventoryMixin",
     "InventoryCitizenMixin",
@@ -31,7 +30,13 @@
     "MixinBehaviorSeriesBuilder",
     "MixinBehaviorSeries",
     "MixinCombatBehaviors",
-    "MixinEFNWeaponCapabilityPresets"
+    "MixinEFNWeaponCapabilityPresets",
+    "MixinEntityAIStructureMiner",
+    "MixinCitizenItemUtils",
+    "MixinAbstractEntityAIBasic",
+    "MixinAbstractAISkeleton",
+    "MixinEntityAIInteractToggleAble",
+    "MixinLevelCitizenPlacement"
   ],
   "client": [
     "RenderBipedCitizenMixin",

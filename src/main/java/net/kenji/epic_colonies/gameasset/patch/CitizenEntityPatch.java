@@ -415,16 +415,7 @@ public class CitizenEntityPatch<C extends AbstractEntityCitizen> extends Abstrac
         if((citizen.isUsingItem()) && !(citizen.getMainHandItem().getItem() instanceof ProjectileWeaponItem)){
             compositeMotion = EpicColoniesLivingMotions.USE;
         }
-        if(iJob != null) {
-            if (iJob instanceof AbstractEntityAIStructure<?, ?> structure) {
-                Tuple<StructurePlacer, BuildingStructureHandler<?, ?>> structurePlacer = ((AbstractEntityAiStructureAccessor) structure).getStructurePlacer();
-                if (structurePlacer.getB() != null) {
-                    if (structurePlacer.getB().getStage() == BuildingProgressStage.BUILD_SOLID) {
-                        compositeMotion = EpicColoniesLivingMotions.PLACE;
-                    }
-                }
-            }
-        }
+
         if(workerState != null) {
             tickStuckTaskCounter(iJob, workerState);
             Pair<LivingMotion, Boolean> motionPair = isStuckOn(iJob, workerState)
@@ -468,17 +459,20 @@ public class CitizenEntityPatch<C extends AbstractEntityCitizen> extends Abstrac
     }
 
     public boolean isStuckOn(IJob<?> iJob, IState state) {
-        if (state != AIWorkerState.MINE_BLOCK) {
+        if (!EpicColoniesLivingMotions.DIG.hasState(state)) {
             return false;
         }
         if (!(iJob.getWorkerAI() instanceof IDoMiningHeartbeat heartbeat)) {
             return false;
         }
         long lastHeartbeat = heartbeat.epicColonies$getLastDoMiningTick();
-        if (lastHeartbeat == Long.MIN_VALUE) return false; // never run yet, don't false-positive
+        // Hasn't mined anything yet means it isn't mining now.
+        // This check also has to come before the subtraction: now - Long.MIN_VALUE overflows to a negative number.
+        if (lastHeartbeat == Long.MIN_VALUE) return true;
 
         long now = getOriginal().level().getGameTime();
-        return (now - lastHeartbeat) >= EpicColoniesConfigCommon.MINE_COUNTER.get() || heartbeat.epicColonies_Versions$getMiningBlock() == null;
+        return (now - lastHeartbeat) >= EpicColoniesConfigCommon.MINE_COUNTER.get()
+                || heartbeat.epicColonies_Versions$getMiningBlock() == null;
     }
 
     protected boolean isMoving() {
