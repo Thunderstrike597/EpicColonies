@@ -19,6 +19,38 @@ public class CosmeticArmorSlot extends Slot {
     /** Left to right on screen: head, chest, legs, feet. */
     public static final EquipmentSlot[] ORDER = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
 
+    /* ---------------- "hide armor" corner toggle ---------------- */
+
+    /** The toggle is a 5x5 square sitting on the top-left corner of each cosmetic slot frame. */
+    public static final int HIDE_BUTTON_SIZE = 5;
+
+    /**
+     * Menu button ids sent through vanilla's ServerboundContainerButtonClickPacket (AbstractContainerMenu#clickMenuButton).
+     * Offset so they can't collide with anything else that might use button ids on this menu.
+     * id = HIDE_BUTTON_ID_BASE + EquipmentSlot.getIndex()  (FEET=0 .. HEAD=3)
+     */
+    public static final int HIDE_BUTTON_ID_BASE = 7300;
+
+    public static int hideButtonId(EquipmentSlot slot) {
+        return HIDE_BUTTON_ID_BASE + slot.getIndex();
+    }
+
+    /** Inverse of {@link #hideButtonId}; null if the id isn't one of ours. */
+    @Nullable
+    public static EquipmentSlot slotFromHideButtonId(int id) {
+        int index = id - HIDE_BUTTON_ID_BASE;
+        return index >= 0 && index < 4 ? EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, index) : null;
+    }
+
+    /** Toggle position relative to leftPos/topPos for the i-th cosmetic slot in {@link #ORDER}: the frame's top-left pixel. */
+    public static int hideButtonX(int orderIndex) {
+        return START_X + orderIndex * SPACING - 1;
+    }
+
+    public static int hideButtonY() {
+        return START_Y - 1;
+    }
+
     private final EquipmentSlot equipmentSlot;
 
     public CosmeticArmorSlot(CosmeticArmorContainer container, EquipmentSlot equipmentSlot, int x, int y) {
@@ -56,4 +88,4 @@ public class CosmeticArmorSlot extends Slot {
         };
         return Pair.of(InventoryMenu.BLOCK_ATLAS, icon);
     }
-}
+}

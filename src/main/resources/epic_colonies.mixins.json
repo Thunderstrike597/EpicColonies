@@ -33,11 +33,13 @@
     "MixinBehaviorSeriesBuilder",
     "MixinBehaviorSeries",
     "MixinCombatBehaviors",
-    "MixinEFNWeaponCapabilityPresets"
+    "MixinEFNWeaponCapabilityPresets",
+    "MixinWOMWeaponCapabilityPresets"
   ],
   "client": [
     "RenderBipedCitizenMixin",
-    "WindowCitizenInventoryMixin"
+    "WindowCitizenInventoryMixin",
+    "CitizenDataViewMixin"
   ],
   "injectors": {
     "defaultRequire": 1

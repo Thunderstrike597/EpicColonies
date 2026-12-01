@@ -16,7 +16,15 @@ public enum EpicColoniesWeaponCategory implements WeaponCategory {
     EFN_MEENLANCE(null),
     EFN_AETHERIAL_DUSK(null),
     EFN_EXSILIUMGLADIUS(null),
-    EFN_PIONEER(null);
+    EFN_PIONEER(null),
+    WOM_SATSUJIN(null),
+    WOM_HERRSCHER(null),
+    WOM_SOLAR(null),
+    WOM_EVIL_TACHI(null),
+    WOM_ORBIT(null),
+    WOM_NOVA(null),
+    WOM_BLACKSTAR(null),
+    WOM_CLAWED_GAUNTLET(null);
 
 
 

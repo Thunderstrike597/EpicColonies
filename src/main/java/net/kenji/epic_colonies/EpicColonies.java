@@ -5,6 +5,7 @@ import com.example.minecoloniesmages.entity.ai.guard.MageCombatAI;
 import com.mojang.logging.LogUtils;
 
 import net.kenji.epic_colonies.client.events.EpicFightClientEvents;
+import net.kenji.epic_colonies.gameasset.EpicColoniesWeaponCategory;
 import net.kenji.epic_colonies.gameasset.behaviours.CombatBehaviourBase;
 import net.kenji.epic_colonies.gameasset.behaviours.CompatMobCombatBehaviours;
 import net.kenji.epic_colonies.gameasset.behaviours.compat.cd_moveset.CdMovesetCombatBehaviours;
@@ -35,6 +36,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.api.forgeevent.WeaponCapabilityPresetRegistryEvent;
+import yesman.epicfight.world.capabilities.item.WeaponCategory;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(EpicColonies.MODID)
@@ -86,6 +88,8 @@ public class EpicColonies {
 
         // Register ourselves for server and other game events we are interested in
         LivingMotions.ENUM_MANAGER.registerEnumCls(MODID, EpicColoniesLivingMotions.class);
+        WeaponCategory.ENUM_MANAGER.registerEnumCls(MODID, EpicColoniesWeaponCategory.class);
+
         MinecraftForge.EVENT_BUS.register(this);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             modEventBus.addListener(EpicFightClientEvents::registerPatchedEntityRenderers);        }
@@ -109,7 +113,7 @@ public class EpicColonies {
         if(ModList.get().isLoaded("cdmoveset") && (!ModList.get().isLoaded("epicfightx") && !ModList.get().isLoaded("efn"))){
             CdMovesetCombatBehaviours.init();
         }
-        if( ModList.get().isLoaded("efn")) {
+        if(ModList.get().isLoaded("efn")) {
             EFNCombatBehaviours.init();
             if (ModList.get().isLoaded("epicfightx")) {
                 EpicFightXCombatBehaviours.init();

@@ -1,5 +1,6 @@
 package net.kenji.epic_colonies;
 
+import net.kenji.epic_colonies.mixins.MixinEFNWeaponCapabilityPresets;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -19,6 +20,8 @@ public class CompatMixinPlugin implements IMixinConfigPlugin {
         return mixins;
     }
 
+
+
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if(!EpicColonies.isMinecoloniesMagesLoaded()){
@@ -36,6 +39,17 @@ public class CompatMixinPlugin implements IMixinConfigPlugin {
                 return false;
             }
         }
+        if(!EpicColonies.isLoaded("efn")){
+            if(mixinClassName.endsWith("MixinEFNWeaponCapabilityPresets")){
+                return false;
+            }
+        }
+        if(!EpicColonies.isLoaded("wom")){
+            if(mixinClassName.endsWith("MixinWOMWeaponCapabilityPresets")){
+                return false;
+            }
+        }
+
         return true;
     }
 

@@ -249,6 +249,7 @@ dependencies {
     }
     implementation fg.deobf("curse.maven:betterdays-895618:7046761")
     implementation fg.deobf("curse.maven:configured-457570:5180900")
+    implementation fg.deobf("curse.maven:cosmetic-armor-reworked-237307:4600191")
 
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
