@@ -19,7 +19,7 @@
     "AccessorHumanoidArmorLayer",
     "AccessorLivingEntityRenderer",
     "AccessorWearableItemLayer",
-    "MixinAbstractEntityAIStructure",
+    "MixinBuildingStructureHandler",
     "ModEquipmentTypesMixin",
     "ContainerCitizenInventoryMixin",
     "InventoryCitizenMixin",
