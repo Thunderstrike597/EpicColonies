@@ -35,12 +35,7 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
 
     /// ===MAIN MOTIONS=== ///
     public static WeaponMotionDetails HUMANOID_SWORD;
-    public static WeaponMotionDetails HUMANOID_SWORD_DUAL;
-
     public static WeaponMotionDetails HUMANOID_DAGGER;
-    public static WeaponMotionDetails HUMANOID_DAGGER_DUAL;
-    public static WeaponMotionDetails HUMANOID_DAGGER_RANGED;
-
     public static WeaponMotionDetails HUMANOID_LONGSWORD;
     public static WeaponMotionDetails HUMANOID_GREATSWORD;
     public static WeaponMotionDetails HUMANOID_TACHI;
@@ -52,6 +47,18 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
     public static WeaponMotionDetails HUMANOID_RUINE;
     public static WeaponMotionDetails HUMANOID_TORMENT;
     public static WeaponMotionDetails HUMANOID_STAFF;
+    public static WeaponMotionDetails HUMANOID_SATSUJIN;
+    public static WeaponMotionDetails HUMANOID_ENDERBLASTER;
+    public static WeaponMotionDetails HUMANOID_CLAWED_GAUNTLET;
+    public static WeaponMotionDetails HUMANOID_ANTITHEUS;
+    public static WeaponMotionDetails HUMANOID_HERRSCHER;
+    public static WeaponMotionDetails HUMANOID_MOONLESS;
+    public static WeaponMotionDetails HUMANOID_SOLAR;
+    public static WeaponMotionDetails HUMANOID_NAPOLEON;
+    public static WeaponMotionDetails HUMANOID_EVIL_TACHI;
+    public static WeaponMotionDetails HUMANOID_ORBIT;
+    public static WeaponMotionDetails HUMANOID_NOVA;
+    public static WeaponMotionDetails HUMANOID_BLACKSTAR;
 
     /// ===CDMOVESET-COMPAT-MOTIONS=== ///
     public static WeaponMotionDetails HUMANOID_S_SWORD;
@@ -80,6 +87,8 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
     public static WeaponMotionDetails HUMANOID_AETHERIAL_DUSK;
     public static WeaponMotionDetails HUMANOID_EXSILIUMGLADIUS;
     public static WeaponMotionDetails HUMANOID_PIONEER;
+
+
 
     public static void initEpicFightWeaponMotions() {
         buildMotions();
@@ -293,9 +302,9 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
         ).newBehaviorSeries(createGuardBehaviourSeries(getGuardWeight(), getMinGuardTicks(), getMaxGuardTicks()));
 
         spearTwoHandBehaviour = CombatBehaviors.builder().newBehaviorSeries(
-                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X3), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
+                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X2), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
-                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X3), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
+                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X2), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
                 createBehaviourSeries(getAttackWeight(AttackWeightType.DOUBLE), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build(), CombatBehaviourBase.DynamicBehaviour.of(Animations.SPEAR_TWOHAND_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
@@ -307,9 +316,9 @@ public class CompatMobCombatBehaviours extends CombatBehaviourBase{
         ).newBehaviorSeries(createGuardBehaviourSeries(getGuardWeight(), getMinGuardTicks(), getMaxGuardTicks()));
 
         greatswordBehaviour = CombatBehaviors.builder().newBehaviorSeries(
-                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X3), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
+                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X2), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
-                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X3), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
+                createBehaviourSeries(getAttackWeight(AttackWeightType.SINGLE_X2), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
                 createBehaviourSeries(getAttackWeight(AttackWeightType.DOUBLE), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO1).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build(), CombatBehaviourBase.DynamicBehaviour.of(Animations.GREATSWORD_AUTO2).distanceMinMax(getMinAttackDist(), getMaxAttackDist()).build())
         ).newBehaviorSeries(
