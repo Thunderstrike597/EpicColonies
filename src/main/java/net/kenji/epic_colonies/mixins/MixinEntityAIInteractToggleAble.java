@@ -33,8 +33,7 @@ public abstract class MixinEntityAIInteractToggleAble {
                     value = "INVOKE",
                     target = "Lcom/minecolonies/core/entity/ai/minimal/EntityAIInteractToggleAble$ToggleAble;toggleBlock(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V",
                     remap = false
-            ),
-            remap = true
+            )
     )
     private void epicColonies$onOpenToggleAble(CallbackInfo ci) {
         // entity can also be a visitor (AbstractFastMinecoloniesEntity), so don't assume a citizen.

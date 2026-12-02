@@ -2,6 +2,7 @@ package net.kenji.epic_colonies.mixins;
 
 import com.minecolonies.core.entity.ai.workers.AbstractEntityAIStructure;
 import com.minecolonies.core.entity.ai.workers.util.BuildingStructureHandler;
+import net.kenji.epic_colonies.api.helpers.CitizenActionContext;
 import net.kenji.epic_colonies.gameasset.EpicColoniesAnimations;
 import net.kenji.epic_colonies.gameasset.patch.CitizenEntityPatch;
 import net.minecraft.core.BlockPos;
@@ -35,13 +36,9 @@ public abstract class MixinBuildingStructureHandler {
     @Final
     private AbstractEntityAIStructure<?, ?> structureAI;
 
-    @Inject(method = "triggerSuccess", at = @At("HEAD"))
-    private void epicColonies$onBlockPlaced(BlockPos localPos, List<ItemStack> requiredItems, boolean placement, CallbackInfo ci) {
-        epicColonies$playPlaceAnim();
-    }
-
-    @Inject(method = "triggerEntitySuccess", at = @At("HEAD"))
-    private void epicColonies$onEntityPlaced(BlockPos localPos, List<ItemStack> requiredItems, boolean placement, CallbackInfo ci) {
+    @Inject(method = {"triggerSuccess", "triggerEntitySuccess"}, at = @At("HEAD"))
+    private void epicColonies$onStructurePlaced(BlockPos localPos, List<ItemStack> requiredItems, boolean placement, CallbackInfo ci) {
+        CitizenActionContext.markPlaced(localPos);
         epicColonies$playPlaceAnim();
     }
 

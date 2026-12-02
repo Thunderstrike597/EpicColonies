@@ -35,7 +35,6 @@ import net.kenji.epic_colonies.gameasset.EpicColoniesAnimations;
 import net.kenji.epic_colonies.gameasset.EpicColoniesArmatures;
 import net.kenji.epic_colonies.gameasset.EpicColoniesLivingMotions;
 import net.kenji.epic_colonies.gameasset.patch.base.AbstractExpressiveHumanoidPatch;
-import net.kenji.epic_colonies.mixins.AbstractEntityAiStructureAccessor;
 import net.kenji.epic_colonies.mixins.LivingEntityAccessor;
 import net.kenji.epic_colonies.network.ClientCitizenSyncPacket;
 import net.kenji.epic_colonies.network.EpicColoniesPacketHandler;
@@ -299,7 +298,7 @@ public class CitizenEntityPatch<C extends AbstractEntityCitizen> extends Abstrac
 
 
         if(!this.isLogicalClient()) {
-            handleHeldItem();
+            //handleHeldItem();
             tickCurrentOptionalMotion();
             if (citizenPatchData.currentOptionalCompositeMotion != null) {
                 citizenPatchData.prevOptionalCompositeMotion = citizenPatchData.currentOptionalCompositeMotion;

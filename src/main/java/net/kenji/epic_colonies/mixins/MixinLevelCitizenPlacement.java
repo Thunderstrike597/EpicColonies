@@ -16,13 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * This only does anything while a citizen's worker AI is ticking (CitizenActionContext has a
  * citizen); everything else (random ticks, players, other mods) passes straight through.
  */
-@Mixin(Level.class)
+@Mixin(value = Level.class, remap = false)
 public abstract class MixinLevelCitizenPlacement {
 
     @Inject(
             method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
-            at = @At("HEAD"),
-            remap = true
+            at = @At("HEAD")
     )
     private void epicColonies$enterSetBlock(BlockPos pos, BlockState state, int flags, int recursionLeft,
                                             CallbackInfoReturnable<Boolean> cir) {
@@ -31,8 +30,7 @@ public abstract class MixinLevelCitizenPlacement {
 
     @Inject(
             method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
-            at = @At("RETURN"),
-            remap = true
+            at = @At("RETURN")
     )
     private void epicColonies$exitSetBlock(BlockPos pos, BlockState state, int flags, int recursionLeft,
                                            CallbackInfoReturnable<Boolean> cir) {
