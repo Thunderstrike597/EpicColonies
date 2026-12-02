@@ -247,6 +247,8 @@ dependencies {
 
       implementation fg.deobf("curse.maven:particle-rain-421897:8055453")
     }
+
+    runtimeOnly fg.deobf("libs:indestructible:20.13.0")
     implementation fg.deobf("curse.maven:betterdays-895618:7046761")
     implementation fg.deobf("curse.maven:configured-457570:5180900")
     implementation fg.deobf("curse.maven:cosmetic-armor-reworked-237307:4600191")

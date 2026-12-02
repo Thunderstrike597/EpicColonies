@@ -70,4 +70,8 @@ public final class CitizenActionContext {
 
         ctx.placedPos = pos.immutable();
     }
+    public static void markPlaced(BlockPos pos) {
+        Context ctx = CURRENT.get();
+        if (ctx != null) ctx.placedPos = pos.immutable();
+    }
 }
